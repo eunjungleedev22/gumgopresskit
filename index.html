@@ -405,7 +405,11 @@
               <button class="btn btn--sm" type="button" id="bio-copy">Copy</button>
             </div>
 
-            <p class="bio" id="bio-text" lang="en">GUMGO is an electronic music producer, DJ and vinyl curator based in Barcelona, digging the record shops of every city she plays. Trained on the janggu from age nine, she plays dub techno, electro and minimal built on bass and percussion. Featured in Mixmag Asia&rsquo;s Artists Exciting Us 2026; sets for H&Ouml;R Berlin and Oslated. Debut EP due 2027.</p>
+            <!-- Filled from src/bios.ts at build time; see biographies() in
+                 vite.config.ts. It is the only bio a visitor or a crawler
+                 without JavaScript ever sees, so it has to be in the
+                 document rather than written in by the language buttons. -->
+            <p class="bio" id="bio-text" lang="en">__BIO_EN_50__</p>
 
             <!-- Hidden until the file exists, so the kit never offers a 404. -->
             <p class="dl" id="kit-photos" hidden>

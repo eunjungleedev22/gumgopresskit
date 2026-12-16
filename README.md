@@ -20,23 +20,33 @@ one turns itself on when the file or the value arrives; nothing needs code.
 
 ### Biography lengths, for review
 
-All twelve are cut down from the long biography the site carried before, so
-nothing in them is invented. Two passages are deliberately **not** carried over
-in any language: the one opening *"Press and venue names cannot measure musical
-depth"*, and *"under the sun"* in the Barcelona closing line. The digging itself
-stays.
+All twelve are cut down from the long biography the site carried before, plus
+the credits since. Two passages are deliberately **not** carried over in any
+language: the one opening *"Press and venue names cannot measure musical
+depth"*, and *"under the sun"* in the Barcelona closing line. The digging
+itself stays.
 
-The source does not hold 300 words without padding, so the long version runs
-short rather than saying less with more. Actual lengths:
+The genre line follows how Mixmag described her: house, techno and bass-driven
+IDM, with psychedelic groove and Korean percussion, in free-flowing vinyl-only
+sets. The rest of the page still says dub techno, electro and minimal.
+
+The 50 carries only the Mixmag 2027 credit; it cannot hold two years of the
+same magazine and still be a 50. The source does not hold 300 words without
+padding, so the long version runs short rather than saying less with more.
+Actual lengths:
 
 | | 50 | 150 | 300 |
 |---|---|---|---|
-| English | 57 words | 167 | 227 |
-| Español | 62 | 184 | 245 |
-| Català | 62 | 192 | 258 |
-| 简体中文 | 67 chars | 232 | 312 |
+| English | 61 words | 187 | 247 |
+| Español | 70 | 211 | 270 |
+| Català | 71 | 220 | 284 |
+| 简体中文 | 79 chars | 258 | 335 |
 
-They live in `src/bios.ts` and nowhere else.
+They live in `src/bios.ts` and nowhere else. Both copies on the page — the
+structured data's description and the panel shown before any button is
+pressed — are filled from that file at build time, so neither can drift from
+it; `biographies()` in `vite.config.ts` fails the build by name if either
+biography cannot be read.
 
 ---
 

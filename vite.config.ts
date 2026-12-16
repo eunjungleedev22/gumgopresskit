@@ -3,37 +3,57 @@ import { defineConfig, type Plugin } from 'vite';
 // @ts-expect-error — plain ESM, shared with scripts/writing-sync.mjs
 import { render } from './scripts/writing-render.mjs';
 
+/** One English biography, read out of src/bios.ts as it is written there. */
+function englishBiography(len: '50' | '150' | '300'): string {
+  const src = readFileSync('src/bios.ts', 'utf8');
+  const en = src.slice(src.indexOf('  en: {'), src.indexOf('  es: {'));
+  // Either quote style, so reformatting bios.ts does not break the build
+  const match = new RegExp(`'${len}':\\s*\\n?\\s*(['"])(.*?)\\1,\\n`, 's').exec(en);
+  if (!match) throw new Error(`bios.ts: could not read the English ${len} word biography`);
+
+  return match[2]
+    .replace(/\\n/g, '\n')
+    .replace(/\\'/g, "'")
+    .replace(/\\"/g, '"');
+}
+
 /**
- * The structured data's description is the English 150 word biography.
+ * Two things on the page are the English biography: the structured data's
+ * description, which is the 150, and the panel the language and length
+ * buttons start on, which is the 50.
  *
- * It used to be a copy, pasted in once by hand, and it drifted the first time
- * the biography changed: the page said she produces and the JSON-LD still did
- * not. The placeholder is filled from src/bios.ts at build time instead, so
- * the two cannot disagree again, and a build fails loudly if the biography
- * cannot be found rather than shipping an empty description.
+ * Both used to be copies pasted in by hand, and the JSON-LD one drifted the
+ * first time the biography changed — the page said she produces and the
+ * structured data still did not. They are filled from src/bios.ts at build
+ * time instead, so neither can disagree with the biography it quotes, and a
+ * build fails loudly if one cannot be found rather than shipping an empty
+ * description or an empty panel.
+ *
+ * The panel is what a visitor with no JavaScript reads, and the only bio a
+ * crawler that runs none will ever see, so it has to be in the document.
  */
-function biographyDescription(): Plugin {
-  const TOKEN = '__BIO_EN_150__';
+function biographies(): Plugin {
+  const DESCRIPTION = '__BIO_EN_150__';
+  const PANEL = '__BIO_EN_50__';
+
+  const escapeHtml = (s: string) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   return {
-    name: 'gumgo-biography-description',
+    name: 'gumgo-biographies',
     transformIndexHtml(html) {
-      if (!html.includes(TOKEN)) return html;
+      if (html.includes(DESCRIPTION)) {
+        const text = englishBiography('150').replace(/\s+/g, ' ').trim();
+        // It lands inside a JSON string, so it is escaped as one
+        html = html.replace(DESCRIPTION, JSON.stringify(text).slice(1, -1));
+      }
 
-      const src = readFileSync('src/bios.ts', 'utf8');
-      const en = src.slice(src.indexOf('  en: {'), src.indexOf('  es: {'));
-      // Either quote style, so reformatting bios.ts does not break the build
-      const match = /'150':\s*\n?\s*(['"])(.*?)\1,\n/s.exec(en);
-      if (!match) throw new Error('bios.ts: could not read the English 150 word biography');
+      if (html.includes(PANEL)) {
+        // .bio is white-space: pre-line, so real newlines are paragraph breaks
+        html = html.replace(PANEL, escapeHtml(englishBiography('50')));
+      }
 
-      const text = match[2]
-        .replace(/\\n\\n/g, ' ')
-        .replace(/\\"/g, '"')
-        .replace(/\s+/g, ' ')
-        .trim();
-
-      // It lands inside a JSON string, so it is escaped as one
-      return html.replace(TOKEN, JSON.stringify(text).slice(1, -1));
+      return html;
     },
   };
 }
@@ -79,7 +99,7 @@ function writing(): Plugin {
 
 export default defineConfig({
   base: '/',
-  plugins: [biographyDescription(), writing()],
+  plugins: [biographies(), writing()],
   build: {
     // index.html emits no <link rel="modulepreload">, so Vite's polyfill for it
     // was shipping a MutationObserver that watched for tags that never appear.
