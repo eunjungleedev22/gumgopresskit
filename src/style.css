@@ -253,7 +253,13 @@ p { max-width: 68ch; }
 
 /* ── Listen ─────────────────────────────────────────────────────────────── */
 .cards { display: grid; gap: 14px; }
-@media (min-width: 540px) { .cards { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 540px) {
+  .cards { grid-template-columns: 1fr 1fr; }
+  /* One set on its own would otherwise take a half column and leave the other
+     empty, which reads as a set that failed to load rather than the only one
+     being offered. It gets its own width instead of half the row's. */
+  .cards:has(.card:only-child) { grid-template-columns: minmax(0, 420px); }
+}
 
 .card { display: block; text-decoration: none; color: var(--txt); }
 .card:visited { color: var(--txt); }
