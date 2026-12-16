@@ -28,7 +28,10 @@ itself stays.
 
 The genre line follows how Mixmag described her: house, techno and bass-driven
 IDM, with psychedelic groove and Korean percussion, in free-flowing vinyl-only
-sets. The rest of the page still says dub techno, electro and minimal.
+sets. Everything else that names a genre says the same — the masthead line,
+the Listen lead, the page description, the social description, the structured
+data's `genre` and `llms.txt` — so there is nowhere left saying dub techno,
+electro and minimal.
 
 The 50 carries only the Mixmag 2027 credit; it cannot hold two years of the
 same magazine and still be a 50. The source does not hold 300 words without
