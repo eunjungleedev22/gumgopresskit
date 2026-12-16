@@ -15,6 +15,9 @@
 import { safeUrl } from './safe';
 
 const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+// A playlist id is not a fixed length the way a video id is: PL... ones run to
+// 34, and YouTube's own generated ones are longer. Shape and a ceiling, then.
+const YT_LIST = /^[A-Za-z0-9_-]{12,48}$/;
 
 type Shape = 'video' | 'audio';
 
@@ -90,6 +93,25 @@ export function openYouTube(id: string): boolean {
   return true;
 }
 
+/**
+ * A playlist plays in the same modal as a single set.
+ *
+ * YouTube embeds one through the videoseries path rather than a video id, and
+ * the player then carries its own list of what is in it, so a collection of
+ * radio sets is one card rather than six.
+ */
+export function openYouTubeList(listId: string): boolean {
+  if (!YT_LIST.test(listId)) return false;
+
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/videoseries?list=${listId}&autoplay=1&rel=0&playsinline=1`;
+  f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+  f.allowFullscreen = true;
+  f.title = 'YouTube playlist player';
+  open(f, 'video');
+  return true;
+}
+
 export function openSoundCloud(trackUrl: string): boolean {
   const url = safeUrl(trackUrl);
   if (url === '#') return false;
@@ -108,6 +130,22 @@ export function openSoundCloud(trackUrl: string): boolean {
   f.title = 'SoundCloud player';
   open(f, 'audio');
   return true;
+}
+
+/** Extract a playlist id from any YouTube URL that carries one. */
+export function youtubeListId(raw: string): string | null {
+  try {
+    const u = new URL(raw);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+
+    const host = u.hostname.replace(/^www\.|^m\./, '');
+    if (host !== 'youtube.com' && host !== 'youtube-nocookie.com' && host !== 'youtu.be') return null;
+
+    const list = u.searchParams.get('list');
+    return list && YT_LIST.test(list) ? list : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Extract an 11-char video id from any of YouTube's URL shapes. */
@@ -151,7 +189,9 @@ export function initPlayerLinks(): void {
     const kind = link.dataset.player;
     let opened = false;
 
-    if (kind === 'youtube') {
+    if (kind === 'youtube-playlist') {
+      opened = openYouTubeList(link.dataset.playerList || youtubeListId(link.href) || '');
+    } else if (kind === 'youtube') {
       opened = openYouTube(link.dataset.playerId || youtubeId(link.href) || '');
     } else if (kind === 'soundcloud') {
       opened = openSoundCloud(link.href);
