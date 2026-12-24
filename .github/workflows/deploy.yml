@@ -22,9 +22,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -41,7 +41,7 @@ jobs:
           VITE_PRESS_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJYlWV_4UwwvW2FMbMEy26lBnQbTKulCOMTTHHL10LUQPagy-DYWXL8bEXrBH28lPUe0LYTlDBc4dv/pub?gid=553984899&single=true&output=csv"
           VITE_BIO_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQJYlWV_4UwwvW2FMbMEy26lBnQbTKulCOMTTHHL10LUQPagy-DYWXL8bEXrBH28lPUe0LYTlDBc4dv/pub?gid=107729554&single=true&output=csv"
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -54,4 +54,4 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
